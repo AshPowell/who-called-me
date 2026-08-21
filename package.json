@@ -1,0 +1,240 @@
+{
+  "name": "who-called-me",
+  "displayName": "Who Called Me? – Vue & Blade Usages",
+  "description": "Discover where Vue components and Laravel Blade templates are used, then navigate back to their source.",
+  "version": "0.8.2",
+  "publisher": "ashpowell",
+  "author": {
+    "name": "Ash Powell",
+    "email": "ash-powell@hotmail.co.uk",
+    "url": "https://marketplace.visualstudio.com/publishers/ashpowell"
+  },
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.74.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Other"
+  ],
+  "keywords": [
+    "vue",
+    "blade",
+    "laravel",
+    "template",
+    "view",
+    "component",
+    "references",
+    "usages",
+    "search",
+    "discover usages",
+    "find usages",
+    "who called me"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onCommand:whoCalledMe.findVueUsages",
+    "onCommand:whoCalledMe.goToDefinition",
+    "onCommand:whoCalledMe.findBladeUsages",
+    "onCommand:whoCalledMe.clearCache",
+    "onLanguage:vue",
+    "onLanguage:html",
+    "onLanguage:php",
+    "onLanguage:blade",
+    "onLanguage:javascript",
+    "onLanguage:typescript",
+    "workspaceContains:**/*.vue",
+    "workspaceContains:**/*.blade.php"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true,
+      "description": "The extension only reads workspace files to locate component and template usages."
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "whoCalledMe.findVueUsages",
+        "title": "Find Vue Component Usages",
+        "category": "Who Called Me?",
+        "icon": "$(references)"
+      },
+      {
+        "command": "whoCalledMe.goToDefinition",
+        "title": "Go to Component Definition",
+        "category": "Who Called Me?",
+        "icon": "$(arrow-right)"
+      },
+      {
+        "command": "whoCalledMe.findBladeUsages",
+        "title": "Find Blade Template Usages",
+        "category": "Who Called Me?",
+        "icon": "$(references)"
+      },
+      {
+        "command": "whoCalledMe.clearCache",
+        "title": "Clear Workspace Cache",
+        "category": "Who Called Me?",
+        "icon": "$(clear-all)"
+      }
+    ],
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "whoCalledMe.findVueUsages",
+          "when": "resourceExtname == .vue",
+          "group": "4_search@10"
+        },
+        {
+          "command": "whoCalledMe.findBladeUsages",
+          "when": "resourceFilename =~ /\\.blade\\.php$/",
+          "group": "4_search@11"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "whoCalledMe.findVueUsages",
+          "when": "resourceExtname == .vue",
+          "group": "navigation@10"
+        },
+        {
+          "command": "whoCalledMe.goToDefinition",
+          "when": "editorTextFocus",
+          "group": "navigation@11"
+        },
+        {
+          "command": "whoCalledMe.findBladeUsages",
+          "when": "resourceFilename =~ /\\.blade\\.php$/",
+          "group": "navigation@12"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "whoCalledMe.findVueUsages",
+          "when": "resourceExtname == .vue",
+          "group": "navigation@10"
+        },
+        {
+          "command": "whoCalledMe.findBladeUsages",
+          "when": "resourceFilename =~ /\\.blade\\.php$/",
+          "group": "navigation@11"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "command": "whoCalledMe.findVueUsages",
+          "when": "resourceExtname == .vue",
+          "group": "navigation@10"
+        },
+        {
+          "command": "whoCalledMe.findBladeUsages",
+          "when": "resourceFilename =~ /\\.blade\\.php$/",
+          "group": "navigation@11"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Who Called Me?",
+      "properties": {
+        "whoCalledMe.filesToInclude": {
+          "type": "string",
+          "default": "",
+          "description": "Glob used to limit files searched for component and template usages. Leave empty to search all files."
+        },
+        "whoCalledMe.filesToExclude": {
+          "type": "string",
+          "default": "**/{.git,node_modules,vendor,dist,build,coverage,.next,.nuxt}/**",
+          "description": "Glob used to exclude folders or files from the component usage scan. Leave empty to apply VS Code's files.exclude settings."
+        },
+        "whoCalledMe.cacheEnabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Cache workspace file contents and completed lookups in memory to make repeated usage searches faster."
+        },
+        "whoCalledMe.maxCacheSizeMegabytes": {
+          "type": "number",
+          "default": 128,
+          "minimum": 8,
+          "description": "Maximum approximate memory used for cached workspace file contents, in megabytes."
+        },
+        "whoCalledMe.indexOnStartup": {
+          "type": "boolean",
+          "default": true,
+          "description": "Build the usage index quietly after extension activation so searches do not need to scan the whole workspace when clicked."
+        },
+        "whoCalledMe.includeScriptReferences": {
+          "type": "boolean",
+          "default": true,
+          "description": "Also find PascalCase identifiers and quoted kebab-case names used by imports, registrations and dynamic components."
+        },
+        "whoCalledMe.searchInComments": {
+          "type": "boolean",
+          "default": false,
+          "description": "Include usages inside Blade, HTML, JavaScript and TypeScript comments."
+        },
+        "whoCalledMe.useParentDirectoryForIndexFiles": {
+          "type": "boolean",
+          "default": true,
+          "description": "Derive the component name from the parent directory when the selected file is index.vue."
+        },
+        "whoCalledMe.maxFileSizeKilobytes": {
+          "type": "number",
+          "default": 2048,
+          "minimum": 1,
+          "description": "Maximum size of an individual file scanned for usages, in kilobytes."
+        },
+        "whoCalledMe.maxResults": {
+          "type": "number",
+          "default": 2000,
+          "minimum": 1,
+          "description": "Maximum number of usage locations shown in Peek References."
+        },
+        "whoCalledMe.scanComponentsDts": {
+          "type": "boolean",
+          "default": true,
+          "description": "Resolve aliases declared by unplugin-vue-components and similar tools in components.d.ts."
+        },
+        "whoCalledMe.componentsDtsGlob": {
+          "type": "string",
+          "default": "**/components.d.ts",
+          "description": "Glob used to locate generated global component declaration files."
+        },
+        "whoCalledMe.codeLens": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show a Find usages CodeLens which displays the cached count after a lookup."
+        },
+        "whoCalledMe.definitionGlob": {
+          "type": "string",
+          "default": "**/*.vue",
+          "description": "Glob used to locate Vue component source files for Go to Definition."
+        },
+        "whoCalledMe.maxDefinitionFiles": {
+          "type": "number",
+          "default": 12000,
+          "minimum": 1,
+          "description": "Maximum number of Vue or Blade files considered while resolving a component definition."
+        },
+        "whoCalledMe.bladeViewRoots": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "resources/views"
+          ],
+          "description": "Workspace-relative directories used as Laravel view roots when deriving dotted Blade view names."
+        },
+        "whoCalledMe.bladeDefinitionGlob": {
+          "type": "string",
+          "default": "**/*.blade.php",
+          "description": "Glob used to locate anonymous Blade component source files for Go to Definition."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "check": "node --check extension.js"
+  }
+}
